@@ -1,4 +1,15 @@
-// Nový odkaz = nový řádek v tomto seznamu:
-// { name: "Název služby", bonus: "200 Kč", note: "Co je potřeba udělat", url: "https://..." },
+// Jedna akce = jeden záznam. ask:true = místo odkazu tlačítko "Napište mi".
 const LINKS = [
+ {name:"George – Česká spořitelna", time:"Založení cca 15 min · odměna po 400 Kč během 3 měsíců", bonus:"1 200 Kč", tag:"⏰ Jen do 31. 12.", note:"Standard účet vedete zdarma. Kód zadejte hned v prvním kroku a 3 měsíce plaťte kartou aspoň 4× měsíčně.", cond:"18+, bez účtu u spořitelny za poslední rok.", code:"RT5E5VP", info:"https://www.csas.cz/cs/page/doporucte-george"},
+ {name:"Revolut", time:"Založení cca 15 min · splnit do 3. 1. (kartu objednejte hned)", bonus:"750 Kč ode mě", tag:"Do 3. 1.", note:"Přidejte se k více než 80 milionům zákazníků. Po připsání mé odměny vám pošlu polovinu.", cond:"Noví klienti. Registrace a ověření, vklad, 3 nákupy aspoň za 100 Kč, fyzická karta přidaná do Apple/Google Pay.", ask:true},
+ {name:"Raiffeisenbank", time:"Založení cca 10 min · odměna přichází měsíčně", bonus:"až 6 000 Kč", tag:"🔥 Vyberte si odměnu", options:["🎬 50 % zpět za streaming a AI – až 6 000 Kč za 12 měsíců","🛒 10 % zpět za potraviny – až 6 000 Kč za 12 měsíců","💰 až 500 Kč měsíčně po 6 měsíců – až 3 000 Kč"], note:"Stačí platit kartou aspoň 10× měsíčně.", cond:"18+, 6 měsíců bez osobního účtu u banky. Založení do 31. 1. 2027. Volbu nelze později změnit.", url:"https://onb.rb.cz/onb-web?mgm=heJ7jx"},
+ {name:"Air Bank", time:"Založení cca 15 min + 5 plateb za pár minut · odměna obvykle další den", bonus:"500 Kč", tag:"⚡ Obvykle už další den", note:"Zaregistrujte přes odkaz své české číslo, do 45 dnů si založte účet a 5× zaplaťte kartou nebo přes Cvak. 💡 Tip: stačí i drobné nákupy, třeba 5× e-kniha za 1 Kč na Alze.", cond:"Noví klienti. Platby v měsíci aktivace nebo v následujícím.", url:"https://www.airbank.cz/pozvani-pratel?referrer=fqm5ce"},
+ {name:"ZEN", time:"Založení cca 10 min + 3 platby za pár minut · odměna obvykle do 2 dnů", bonus:"10 € ode mě + bonus", tag:"🎁 Stačí virtuální karta", note:"3× zaplaťte kartou ZEN do 30 dnů. 💡 Jde to opravdu rychle: stačí i platby za 1 Kč. Po připsání mé odměny vám pošlu 10 €. Od ZENu dostanete tarif Better na 3 měsíce a 2–7 €.", cond:"Noví klienti.", ask:true},
+ {name:"Fondee", time:"Založení cca 15 min · odměna obvykle do týdne", bonus:"Bonus za investování", tag:"⚡ Obvykle do týdne", note:"Začněte investovat už od 500 Kč.", cond:"18+, noví klienti. Vklad do 6 měsíců, peníze ponechte 3 měsíce. Hodnota investice může klesnout.", ask:true},
+ {name:"Patron GO", time:"Registrace cca 5–10 min", bonus:"200 Kč + až 250 Kč", tag:"⚡ Bez vkladu peněz", note:"200 Kč za dokončení registrace a dalších 250 Kč za aktivaci Patron Peněženky.", cond:"18+. Ověřte telefon a propojte aktivně používaný bankovní účet (aspoň 100 transakcí za 6 měsíců), aplikace tak uvidí vaše platby. Výběr na účet vyžaduje Patron EXTRA a minimální nasbíranou částku.", url:"https://patrongoapp.app.link/invite/an"},
+ {name:"mBank", time:"Založení cca 15 min", bonus:"až 1 000 Kč", tag:"⏸️ Akce pozastavena", note:"100 Kč za každou z 10 plateb telefonem.", cond:"Akce je teď pozastavená, odměnu aktuálně nelze slíbit.", url:"https://www.mbank.cz/mgm/ucty-mkonto.html?numer=antoninn5030", paused:true}
 ];
+// Příjemce formulářů (FormSubmit). Rozdělené jen proti jednoduchým robotům.
+const FORM_TO = ["starostanovak","gmail.com"].join("@");
+// Schválené příspěvky do diskuze (jen skutečné od návštěvníků): {name:"", text:""}
+const COMMENTS = [];

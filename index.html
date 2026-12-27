@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Jednoduchá stránka se seznamem referral odkazů a bonusů. Návštěvník si vybere službu a klikne na tlačítko pro získání bonusu.">
 <style>
 :root{--bg:#f5f6f3;--card:#fff;--text:#17201a;--muted:#5d675f;--accent:#0b7a4b;--line:#dde2dc}
-@media (prefers-color-scheme:dark){:root{--bg:#101411;--card:#19201b;--text:#eef2ee;--muted:#9aa69d;--accent:#3ecf8e;--line:#2a342d}}
+html[data-theme=dark]{--bg:#101411;--card:#19201b;--text:#eef2ee;--muted:#9aa69d;--accent:#3ecf8e;--line:#2a342d}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
 main{max-width:560px;margin:0 auto;padding:40px 16px}
@@ -19,26 +19,81 @@ p{color:var(--muted);margin:0 0 24px}
 .card p{margin:6px 0 14px}
 .card a{display:inline-block;background:var(--accent);color:var(--bg);text-decoration:none;font-weight:600;padding:9px 16px;border-radius:9px}
 footer{color:var(--muted);font-size:.85rem;margin-top:28px}
+.tag{display:inline-block;font-size:.8rem;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:2px 10px;margin-bottom:8px}
+.bonus{font-size:1.6rem}
+ul{padding-left:18px;margin:10px 0}
+.card p.cond{font-size:.85rem}
+button{background:var(--accent);color:var(--bg);border:0;font:inherit;font-weight:600;padding:9px 16px;border-radius:9px}
+.paused{opacity:.65}
+label{display:block;font-size:.85rem;margin-bottom:10px}
+label input{display:inline;width:auto;margin:0 6px 0 0}
+input,textarea,select{display:block;width:100%;margin-bottom:10px;padding:10px;font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px}
+.time{font-size:.85rem;font-weight:600;margin-top:4px}
 </style>
 </head>
 <body>
 <main>
-<h1>Moje referral bonusy</h1>
-<p>Zaregistruj se přes odkaz a získej bonus.</p>
+<button id="theme" type="button" style="float:right" aria-label="Přepnout tmavý režim">🌙</button>
+<h1>Bonusy za registraci 💸</h1>
+<p>Vyberte si nabídku, splňte podmínky a získejte odměnu. S čímkoli vám rád pomůžu.</p>
 <div id="list"></div>
-<footer>Jde o referral odkazy: za registraci přes ně můžu dostat odměnu. Podmínky bonusu si ověř u poskytovatele.</footer>
+<form id="form" class="card">
+<h2>Napište mi</h2><p>Zeptejte se na cokoli, odepíšu vám.</p>
+<input type="text" name="name" placeholder="Vaše jméno" required>
+<input type="email" name="email" placeholder="Váš e-mail" required>
+<textarea name="message" id="msg" rows="4" placeholder="Zpráva" required></textarea>
+<button type="submit">Odeslat</button><p id="status"></p>
+</form>
+<section class="card">
+<h2>💬 Diskuze</h2>
+<p>Založili jste si účet, nebo chcete nabídnout svůj referral? Napište to. Příspěvek se zobrazí po schválení.</p>
+<div id="comments"></div>
+<form id="post">
+<input type="text" name="name" placeholder="Přezdívka" required>
+<select name="type"><option>Založil/a jsem si účet</option><option>Nabízím svůj referral</option></select>
+<textarea name="message" rows="3" placeholder="Váš příspěvek" required></textarea>
+<button type="submit">Poslat ke schválení</button><p id="pstatus"></p>
+</form>
+</section>
+<footer>Jde o referral odkazy a kódy: za vaši registraci můžu dostat odměnu. Podmínky si před registrací ověřte u poskytovatele.</footer>
 </main>
 <script src="links.js"></script>
 <script>
 const list=document.getElementById('list');
 const el=(t,text,cls)=>{const e=document.createElement(t);if(text)e.textContent=text;if(cls)e.className=cls;return e};
-if(!LINKS.length)list.append(el('p','Zatím tu nic není.'));
 for(const l of LINKS){
-  const c=el('div','','card'),a=el('a','Získat bonus');
-  a.href=l.url;a.target='_blank';a.rel='noopener sponsored';
-  c.append(el('h2',l.name),el('div',l.bonus,'bonus'),el('p',l.note),a);
+  const c=el('div','','card'+(l.paused?' paused':''));
+  c.append(el('span',l.tag,'tag'),el('h2',l.name),el('div',l.bonus,'bonus'),el('div','⏱️ '+l.time,'time'));
+  if(l.options){const u=el('ul');l.options.forEach(o=>u.append(el('li',o)));c.append(u)}
+  c.append(el('p',l.note),el('p',l.cond,'cond'));
+  if(l.code){const b=el('button','Zkopírovat kód '+l.code);b.onclick=()=>navigator.clipboard.writeText(l.code).then(()=>b.textContent='Zkopírováno ✓').catch(()=>{});c.append(b);if(l.info){const a=el('a','Web spořitelny');a.href=l.info;a.target='_blank';a.rel='noopener';a.style.marginLeft='8px';c.append(a)}}
+  else if(l.ask){const a=el('a','Napište mi');a.href='#form';a.onclick=()=>document.getElementById('msg').value='Mám zájem o '+l.name+'.';c.append(a)}
+  else{const a=el('a',l.paused?'Zobrazit odkaz':'Získat bonus');a.href=l.url;a.target='_blank';a.rel='noopener sponsored';c.append(a)}
   list.append(c);
 }
+function hook(id,statusId,subject){
+  const form=document.getElementById(id),st=document.getElementById(statusId);
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const d=new FormData(form);d.append('_subject',subject);
+    st.textContent='Odesílám…';
+    try{const r=await fetch('https://formsubmit.co/ajax/'+FORM_TO,{method:'POST',headers:{Accept:'application/json'},body:d});
+      const x=await r.json();if(!r.ok||String(x.success)!=='true')throw 0;form.reset();st.textContent='Odesláno, díky!';}
+    catch{st.textContent='Odeslání se nepovedlo, zkuste to znovu.'}
+  };
+}
+hook('form','status','Zpráva z webu s bonusy');
+hook('post','pstatus','Příspěvek do diskuze ke schválení');
+const box=document.getElementById('comments');
+if(!COMMENTS.length)box.append(el('p','Zatím žádné příspěvky. Buďte první!'));
+for(const m of COMMENTS){box.append(el('strong',m.name),el('p',m.text))}
+</script>
+<script>
+const root=document.documentElement,tb=document.getElementById('theme');
+const setTheme=t=>{root.dataset.theme=t;tb.textContent=t==='dark'?'☀️':'🌙'};
+let saved;try{saved=localStorage.getItem('theme')}catch{}
+setTheme(saved||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+tb.onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';setTheme(t);try{localStorage.setItem('theme',t)}catch{}};
 </script>
 </body>
 </html>
