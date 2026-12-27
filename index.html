@@ -78,7 +78,7 @@ function hook(id,statusId,subject){
     const d=new FormData(form);d.append('_subject',subject);
     st.textContent='Odesílám…';
     try{const r=await fetch('https://formsubmit.co/ajax/'+FORM_TO,{method:'POST',headers:{Accept:'application/json'},body:d});
-      const x=await r.json();if(!r.ok||String(x.success)!=='true')throw 0;form.reset();st.textContent='Odesláno, díky!';}
+      const x=await r.json();if(/activat/i.test(x.message||'')){st.textContent='Formulář čeká na aktivaci, zkuste to prosím později.';return}if(!r.ok||String(x.success)!=='true')throw 0;form.reset();st.textContent='Odesláno, díky!';}
     catch{st.textContent='Odeslání se nepovedlo, zkuste to znovu.'}
   };
 }
