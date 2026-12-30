@@ -29,6 +29,9 @@ label{display:block;font-size:.85rem;margin-bottom:10px}
 label input{display:inline;width:auto;margin:0 6px 0 0}
 input,textarea,select{display:block;width:100%;margin-bottom:10px;padding:10px;font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px}
 .time{font-size:.85rem;font-weight:600;margin-top:4px}
+.done{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:.9rem}
+.done button{background:transparent;color:var(--text);border:1px solid var(--line)}
+.done button:disabled{color:var(--accent);border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -61,6 +64,24 @@ input,textarea,select{display:block;width:100%;margin-bottom:10px;padding:10px;f
 <script>
 const list=document.getElementById('list');
 const el=(t,text,cls)=>{const e=document.createElement(t);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+// Sdílené počitadlo "založeno" (Abacus), jeden klik na prohlížeč
+function counter(name){
+  const id=name.normalize('NFD').replace(/[^a-zA-Z0-9]+/g,'').toLowerCase();
+  const api=a=>'https://abacus.jasoncameron.dev/'+a+'/doporucovaci-odkazy/zalozeno-'+id;
+  const row=el('div','','done'),b=el('button','☐ Mám založeno'),n=el('span');
+  b.type='button';
+  const mark=()=>{b.textContent='✅ Založeno';b.disabled=true};
+  const show=v=>n.textContent='Založeno: '+v+'× ✅';
+  try{if(localStorage.getItem('done-'+id))mark()}catch{}
+  fetch(api('get')).then(async r=>{if(r.status===404)return show(0);if(!r.ok)throw 0;show((await r.json()).value)}).catch(()=>{});
+  b.onclick=async()=>{
+    b.disabled=true;
+    try{const r=await fetch(api('hit'));if(!r.ok)throw 0;show((await r.json()).value);mark();
+      try{localStorage.setItem('done-'+id,'1')}catch{}}
+    catch{b.disabled=false}
+  };
+  row.append(b,n);return row;
+}
 for(const l of LINKS){
   const c=el('div','','card'+(l.paused?' paused':''));
   c.append(el('span',l.tag,'tag'),el('h2',l.name),el('div',l.bonus,'bonus'),el('div','⏱️ '+l.time,'time'));
@@ -69,6 +90,7 @@ for(const l of LINKS){
   if(l.code){const b=el('button','Zkopírovat kód '+l.code);b.onclick=()=>navigator.clipboard.writeText(l.code).then(()=>b.textContent='Zkopírováno ✓').catch(()=>{});c.append(b);if(l.info){const a=el('a','Web spořitelny');a.href=l.info;a.target='_blank';a.rel='noopener';a.style.marginLeft='8px';c.append(a)}}
   else if(l.ask){const a=el('a','Napište mi');a.href='#form';a.onclick=()=>document.getElementById('msg').value='Mám zájem o '+l.name+'.';c.append(a)}
   else{const a=el('a',l.paused?'Zobrazit odkaz':'Získat bonus');a.href=l.url;a.target='_blank';a.rel='noopener sponsored';c.append(a)}
+  if(!l.paused)c.append(counter(l.name));
   list.append(c);
 }
 function hook(id,statusId,subject){
