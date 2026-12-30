@@ -107,7 +107,6 @@ function hook(id,statusId,subject){
 hook('form','status','Zpráva z webu s bonusy');
 hook('post','pstatus','Příspěvek do diskuze ke schválení');
 const box=document.getElementById('comments');
-if(!COMMENTS.length)box.append(el('p','Zatím žádné příspěvky. Buďte první!'));
 for(const m of COMMENTS){box.append(el('strong',m.name),el('p',m.text))}
 </script>
 <script>
